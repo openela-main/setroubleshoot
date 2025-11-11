@@ -3,18 +3,16 @@
 
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.3.32
-Release: 1%{?dist}
+Version: 3.3.35
+Release: 2%{?dist}
 License: GPL-2.0-or-later
 URL: https://gitlab.com/setroubleshoot/setroubleshoot
 Source0: https://gitlab.com/setroubleshoot/setroubleshoot/-/archive/%{version}/setroubleshoot-%{version}.tar.gz
 Source1: %{name}.tmpfiles
 Source2: %{name}.sysusers
-# git format-patch -N 3.3.32
+# git format-patch -N 3.3.35
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
-Patch0001: 0001-imp-module-is-deprecated-in-favor-of-importlib.patch
-Patch0002: 0002-Always-reset-pending-alarms-when-alarm-0.patch
-Patch0003: 0003-gitlab-ci-use-apt-get-to-install-python3-dbus-packag.patch
+Patch0001: 0001-audit_data-include-syslog-when-needed.patch
 BuildRequires: gcc
 BuildRequires: make
 BuildRequires: libcap-ng-devel
@@ -24,6 +22,7 @@ BuildRequires: audit-libs-devel >= 3.0.1
 BuildRequires: python3-libselinux python3-dasbus python3-gobject gtk3-devel
 # for the _tmpfilesdir macro
 BuildRequires: systemd-rpm-macros
+BuildRequires: git-core
 Requires: %{name}-server = %{version}-%{release}
 Requires: gtk3, libnotify
 Requires: libreport-gtk >= 2.2.1-2, python3-libreport
@@ -68,7 +67,7 @@ to user preference. The same tools can be run on existing log files.
 
 
 %prep
-%autosetup -p 1
+%autosetup -p 1 -S git
 
 %build
 ./autogen.sh
@@ -194,6 +193,18 @@ to user preference. The same tools can be run on existing log files.
 %doc AUTHORS COPYING ChangeLog DBUS.md NEWS README TODO
 
 %changelog
+* Tue Jul 01 2025 Vit Mojzis <vmojzis@redhat.com> - 3.3.35-2
+- audit_data: include syslog when needed (RHEL-39978)
+
+* Thu Mar 13 2025 Petr Lautrbach <lautrbach@redhat.com> - 3.3.35-1
+- Update tmpfiles.d config (bz#2346971)
+- Do not hardcode /var/lib/selinux as store_root
+- data: update app icon
+- Enable Georgian and Arabic (ar) languages in configure.ac
+- Update translations
+- Ship with contemporary app icon
+- Check that SELinux is enabled before running (rhbz#2178950)
+
 * Thu Jul 27 2023 Petr Lautrbach <lautrbach@redhat.com> - 3.3.32-1
 - Always reset pending alarms when alarm(0) (rhbz#2112573)
 - 'imp' module is deprecated in favor of 'importlib' (rhbz#2224393)
