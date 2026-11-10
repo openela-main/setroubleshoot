@@ -5,16 +5,17 @@
 
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.3.35
-Release: 4%{?dist}
+Version: 3.3.37
+Release: 2%{?dist}
 License: GPL-2.0-or-later
 URL: https://gitlab.com/setroubleshoot/setroubleshoot
-Source0: https://gitlab.com/-/project/24478376/uploads/eade7bc68ab559b9afc00d59644bdee0/setroubleshoot-3.3.35.tar.gz
+Source0: https://gitlab.com/-/project/24478376/uploads/cbdfc2a87b350583c32b168fd9aad9fd/setroubleshoot-3.3.37.tar.gz
 Source1: %{name}.tmpfiles
 Source2: %{name}.sysusers
-# git format-patch -N 3.3.34
-# i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
-Patch0001: 0001-audit_data-include-syslog-when-needed.patch
+# git format-patch -N 3.3.37 -- . ':!src/sedispatch.h' ':!test'
+# for j in 00*patch; do printf "Patch: %s\n" $j; done
+Patch: 0001-Update-GPL2-license-texts-to-the-latest-version.patch
+Patch: 0002-Limit-RPC-request-size-in-RequestReceiver-to-prevent.patch
 BuildRequires: gcc
 BuildRequires: make
 BuildRequires: libcap-ng-devel
@@ -28,7 +29,7 @@ BuildRequires: git-core
 Requires: %{name}-server = %{version}-%{release}
 Requires: gtk3, libnotify
 %if %{with libreport}
-Requires: libreport-gtk >= 2.2.1-2, python3-libreport
+Recommends: libreport-gtk >= 2.2.1-2, python3-libreport
 %endif
 Requires: python3-gobject, python3-dasbus
 Requires(post): desktop-file-utils
@@ -59,7 +60,7 @@ to user preference. The same tools can be run on existing log files.
 %{pkgguidir}
 %config(noreplace) %{_sysconfdir}/xdg/autostart/*
 %{_datadir}/applications/*.desktop
-%{_metainfodir}/*.appdata.xml
+%{_metainfodir}/*.metainfo.xml
 %{_datadir}/dbus-1/services/org.fedoraproject.sealert.service
 %{_datadir}/icons/hicolor/*/*/*
 %dir %attr(0755,root,root) %{pkgpythondir}
@@ -95,7 +96,7 @@ install -p -m644 -D %{SOURCE2} $RPM_BUILD_ROOT%{_sysusersdir}/%{name}.conf
 %package server
 Summary: SELinux troubleshoot server
 
-Requires: %{name}-plugins >= 3.3.10
+Requires: %{name}-plugins >= 3.3.15
 Requires: audit >= 3.0.1
 Requires: audit-libs-python3
 Requires: libxml2-python3
@@ -107,7 +108,7 @@ BuildRequires: python3-devel
 Requires: systemd-python3 >= 206-1
 Requires: python3-gobject-base >= 3.11
 Requires: dbus
-Requires: python3-dbus python3-dasbus python3-six
+Requires: python3-dbus python3-dasbus
 Requires: polkit
 
 %description server
@@ -178,10 +179,10 @@ to user preference. The same tools can be run on existing log files.
 %attr(0700,setroubleshoot,setroubleshoot) %dir %{pkgvardatadir}
 %ghost %attr(0600,setroubleshoot,setroubleshoot) %{pkgdatabase}
 %ghost %attr(0600,setroubleshoot,setroubleshoot) %{pkgvardatadir}/email_alert_recipients
-%{_mandir}/man1/seapplet.1.gz
-%{_mandir}/man8/sealert.8.gz
-%{_mandir}/man8/sedispatch.8.gz
-%{_mandir}/man8/setroubleshootd.8.gz
+%{_mandir}/man1/seapplet.1*
+%{_mandir}/man8/sealert.8*
+%{_mandir}/man8/sedispatch.8*
+%{_mandir}/man8/setroubleshootd.8*
 %config /etc/audit/plugins.d/sedispatch.conf
 %{_unitdir}/setroubleshootd.service
 %{_datadir}/dbus-1/system-services/org.fedoraproject.Setroubleshootd.service
@@ -195,6 +196,20 @@ to user preference. The same tools can be run on existing log files.
 %doc AUTHORS COPYING ChangeLog DBUS.md NEWS README TODO
 
 %changelog
+* Wed Jul 29 2026 Vit Mojzis <vmojzis@redhat.com> - 3.3.37-2
+- Update GPL2 license texts to the latest version
+- Limit RPC request size in RequestReceiver to prevent memory exhaustion (RHEL-214326)
+
+* Thu May 07 2026 Vit Mojzis <vmojzis@redhat.com> - 3.3.37-1
+- Migrate from libxml2 to xml.etree.ElementTree
+- Handle ImportError when setroubleshoot.browser is not available
+- Add support for multiple commands in fix_cmd (RHEL-155209)
+
+* Mon Dec 15 2025 Vit Mojzis <vmojzis@redhat.com> - 3.3.36-1
+- Rename appdata to metainfo
+- Replace python-six with python 3 only code
+- browser: Always show "Report Bug" button
+
 * Tue Jul 01 2025 Vit Mojzis <vmojzis@redhat.com> - 3.3.35-4
 - audit_data: include syslog when needed (RHEL-39700)
 
